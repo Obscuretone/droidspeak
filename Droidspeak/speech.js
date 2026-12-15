@@ -202,15 +202,22 @@ function perform(out,rand,{voice,mood,a,b,f0,d,style,flare,lip,grace,flutter,las
  // Reserve extra high notes for the bounce and the end of a question.
  const calm=mood==='calm',lively=mood==='excited',heavy=mood==='grumpy';
  const high=lively||mood==='curious'&&last;
- const top=bird?(high?4280:3940):(high?3200:2550)+90*lip;
- const base=clamp(f0,360*2**(-Math.min(0,a,b)/12),top*2**(-Math.max(0,a,b)/12));
- const end=heavy?-1.2:calm?-.25:lively ? .94:last?1.45:.35;
+ const top=bird ? (high?4280:3940) : (lively?2940:high?2760:2500)+45*lip;
+ const bottom=bird?360:820;
+ const base=clamp(f0,bottom*2**(-Math.min(0,a,b)/12),top*2**(-Math.max(0,a,b)/12));
+ const birdEnd=heavy?-1.2:calm?-.25:lively ? .94:last?1.45:.35;
  const turn=rand(), speed=.88+rand()*.24;
- const chopA=lively||(!calm&&(cut||roll||turn<.55));
- const chopB=lively||(!calm&&(cut||(!buzz&&turn>.72)));
- const lowMix=sub*(heavy?1.38:calm ? .45:buzz?1.46:1);
- if(calm)flare=.2;
- let phi=0,air=0,drift=0,other=0;
+ // Rook alternates a keyed bleep and a sliding whistle even in one mood.
+ // Save the big upward or downward flourish for the end of the phrase.
+ const chopA=cut||roll||(!buzz&&turn<.33);
+ const chopB=cut||(!roll&&!buzz&&turn>.72);
+ const release=last ? (heavy?-12:calm?-4:lively?7:10):grace*4-1;
+ const attack=buzz?7:chopA?-5:-12;
+ const wobble=heavy||roll?27:16;
+ const lowMix=sub*(heavy||buzz ? .94:.72);
+ const notch=Math.min(.046,.009/d);
+ if(calm)flare=bird ? .2:.62;
+ let phi=0,air=0,drift=0,other=0,lag=base;
  for(let j=0;j<n;j++){
    const u=j/n,t=j/RATE,left=d-t;
    const noise=rand()*2-1;
@@ -227,7 +234,7 @@ function perform(out,rand,{voice,mood,a,b,f0,d,style,flare,lip,grace,flutter,las
      const song=TAU*speed*t*(16+13*u)+flutter;
      const trill=Math.sin(song+.45*Math.sin(song*.53));
      let s=a*smooth((u-.224)/.165)+(b-a)*smooth((u-.578)/.157);
-     s+=((heavy?5:calm?-3:-9)+lip)*start+(7*end-2+lip)*tail;
+     s+=((heavy?5:calm?-3:-9)+lip)*start+(7*birdEnd-2+lip)*tail;
      s+=flare*(x*(5.2+3.1*trill)+y*(grace*4.8+(roll?5.8:3.4)*trill));
      s+=.21*trill+.09*Math.sin(47*t+flutter)+.15*Math.sin(277*t)+.36*drift;
      const hz=clamp(base*2**(s/12),650,4930);
@@ -238,29 +245,33 @@ function perform(out,rand,{voice,mood,a,b,f0,d,style,flare,lip,grace,flutter,las
      const flute=Math.sin(phi+.06*air)+bright*Math.sin(2*phi)+puff*Math.sin(other);
      v=.51*beak*(.966+.034*trill)*(flute+rasp*(noise-air)*(.32+2*start+tail));
    }else{
-     // Astromech: short keyed notes alternate with a connected, wide bend.
-     // A lower oscillator lags behind the whistle like a voiced vowel.
+     // The lower oscillator follows a bend a few milliseconds late. Bring it
+     // forward on the swoops and let the three pitch landmarks ring clear.
      const trill=Math.sin(TAU*(roll?29:buzz?36:11)*speed*t+flutter+.72*Math.sin(47*t));
      let s=a*(chopA?smooth((u-.286)/.052):smooth((u-.213)/.190));
      s+=(b-a)*(chopB?smooth((u-.62)/.065):smooth((u-.547)/.209));
-     s+=start*(heavy?6:calm?-2:-7+lip)+tail*(end*8+lip);
-     s+=.235*trill+.85*drift+(calm ? .28:.184)*Math.sin(TAU*41*t+flutter);
-     s+=flare*(x*(chopA?grace*3:1.6*trill)+y*(roll?6.3*trill:buzz?-4.3:grace*3.3));
-     const hz=clamp(base*2**(s/12),490,3890);
+     s+=start*(attack+lip)+tail*(release+lip);
+     s+=.245*trill+.85*drift+.235*Math.sin(TAU*41*t+flutter);
+     // A rolling dive and a quick return between the held tones.
+     const curl=Math.sin(TAU*wobble*speed*t+1.9*Math.sin(18*t)+flutter);
+     s+=flare*(x*(chopA?grace*5:grace*2+curl*1.8)+y*(roll?7*curl-3:buzz?-6:chopB?grace*5:3));
+     const hz=clamp(base*2**(s/12),550,3180);
      phi+=dt*hz;
-     const throat=.5+.011*trill+.044*drift;
-     other+=dt*hz*throat;
+     lag+=(hz-lag)*.009;
+     other+=dt*lag*(.5+.011*trill+.044*drift);
      const tremolo=Math.sin(TAU*(heavy?36:buzz?47:24)*t+flutter+4*drift);
      const vowels=Math.sin(other+.68*Math.sin(.5*other)+.5*tremolo)+.35*Math.sin(other*.5);
      // Put the rasp on transitions. Strong subharmonics on the held notes
      // can make the receiver lock to half the intended frequency.
-     const grain=heavy ? .18+.65*(x+y):calm ? .05:rasp+(buzz ? .13:.045)+(roll ? .48:.18)*(x+y);
-     const note=Math.sin(phi+grain*Math.sin(other+.4*tremolo)+.07*air)
-       +bright*Math.sin(2*phi+.2)+lowMix*vowels;
+     const bend=x+y+.65*(start+tail);
+     const grain=rasp+(roll ? .82:.56)*bend;
+     const whistle=Math.sin(phi+grain*Math.sin(other+.4*tremolo)+.06*air);
+     const core=whistle+bright*Math.sin(2*phi+.2)+.045*Math.sin(3*phi-.5);
+     const note=(1-.25*bend)*core+(lowMix+.54*bend)*vowels;
      // Brief breaths within a syllable stay below the 32 ms word split.
-     const notch=Math.min(.049,.012/d);
-     const gate=1-(chopA ? .95:.26)*bell(u,.306,notch)-(chopB ? .93:roll ? .35:.18)*bell(u,.652,notch);
-     v=.53*gate*(.965+.035*trill+(heavy ? .16:.055)*tremolo)*(note+(.05+.19*start+.13*tail)*air);
+     const gate=1-(chopA ? .94:.12)*bell(u,.302,notch)-(chopB ? .92:roll ? .26:.10)*bell(u,.648,notch);
+     const burble=1-(roll||buzz ? .34:.14)*bend*(.5+.5*curl);
+     v=.53*gate*burble*(.965+.035*trill+(heavy ? .135:.055)*tremolo)*(note+(.05+.19*start+.13*tail)*air);
    }
    out.push(level*v);
  }
@@ -284,6 +295,8 @@ function render(words,voice='Pip',mood='curious',take=0,classic,compact) {
  empty(.055);
  const units=compact?phrasing(words):words.map(w=>lexicon.get(w));
  const count=units.reduce((n,unit)=>n+unit.ids.length,0);
+ // Keep Rook in the whistle register while retaining each mood's direction.
+ const range=voice==='Rook' ? .78:1;
  let note=0;
  for(let w=0;w<units.length;w++){
    const {word,ids,seconds:beat}=units[w];
@@ -301,7 +314,7 @@ function render(words,voice='Pip',mood='curious',take=0,classic,compact) {
      const offset=-(Math.min(0,a,b)+Math.max(0,a,b))/2;
      const swing=1.6*Math.sin(3.4*w+2.4*z+take*.83),jitter=rand();
      const shift=classic ? offset+swing+jitter-.5
-       :offset+inflection(mood,voice,note++,count)+.45*(swing+jitter-.5);
+       :offset+range*inflection(mood,voice,note++,count)+.45*(swing+jitter-.5);
      const f0=hz*key*2**(shift/12);
      const n=Math.round(d*RATE);
      const flutter=rand()*TAU,grace=rand()>.6?1:-1,lip=(rand()-.5)*3;

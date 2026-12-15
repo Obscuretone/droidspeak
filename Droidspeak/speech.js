@@ -105,7 +105,7 @@ const bell=(u,at,w)=>Math.exp(-(((u-at)/w)**2));
 // Brunt’s final three controls set gear contact, air pressure and motor level.
 const profiles={
   Pip:   [2450,.71,.057,.042,.00],
-  Rook:  [1930,.95,.098,.075,.14],
+  Rook:  [1930,.95,.098,.024,.14],
   Brunt: [ 485,1.37,.54,.76,.235]
 };
 // Move the whole syllable so the three pitches that spell it stay in tune.
@@ -207,17 +207,17 @@ function perform(out,rand,{voice,mood,a,b,f0,d,style,flare,lip,grace,flutter,las
  const base=clamp(f0,bottom*2**(-Math.min(0,a,b)/12),top*2**(-Math.max(0,a,b)/12));
  const birdEnd=heavy?-1.2:calm?-.25:lively ? .94:last?1.45:.35;
  const turn=rand(), speed=.88+rand()*.24;
- // Rook alternates a keyed bleep and a sliding whistle even in one mood.
- // Save the big upward or downward flourish for the end of the phrase.
- const chopA=cut||roll||(!buzz&&turn<.33);
- const chopB=cut||(!roll&&!buzz&&turn>.72);
- const release=last ? (heavy?-12:calm?-4:lively?7:10):grace*4-1;
- const attack=buzz?7:chopA?-5:-12;
- const wobble=heavy||roll?27:16;
- const lowMix=sub*(heavy||buzz ? .94:.72);
+ // Key Rook's short bleeps in 14 ms. Allow the full glide on longer notes.
+ const chopA=cut||roll||(!buzz&&!calm);
+ const chopB=cut||(!buzz&&(heavy||(!roll&&turn>.83)));
+ const widthA=chopA ? .014/d:.198, widthB=chopB ? .014/d:.22;
+ const attack=buzz?1:roll?-3:cut?-.5:-1.7;
+ const throat=sub*(heavy ? .90:.72);
+ const vibrato=heavy ? .48:.4; // Wider in the low, grumpy register.
+ const release=last ? (heavy?-4:calm?-.4:lively?1:3.8):0;
  const notch=Math.min(.046,.009/d);
- if(calm)flare=bird ? .2:.62;
- let phi=0,air=0,drift=0,other=0,lag=base;
+ if(calm&&bird)flare=.2;
+ let phi=0,air=0,drift=0,other=0;
  for(let j=0;j<n;j++){
    const u=j/n,t=j/RATE,left=d-t;
    const noise=rand()*2-1;
@@ -226,9 +226,9 @@ function perform(out,rand,{voice,mood,a,b,f0,d,style,flare,lip,grace,flutter,las
    // A little lift in the middle resists cancellation from early reflections.
    const level=edge*stress(u,mood)*(lively?1:1+(calm ? .20:.098)*bell(u,.475,.136));
    const start=1-smooth(u/.094),tail=smooth((u-.895)/.105);
-   const x=bell(u,.312,.054),y=bell(u,.655,.054);
    let v;
    if(bird){
+     const x=bell(u,.312,.054),y=bell(u,.655,.054);
      // A clear flute with two independent syrinx-like tones. The faint second
      // whistle diverges on the turns, converging again on each sustained note.
      const song=TAU*speed*t*(16+13*u)+flutter;
@@ -245,33 +245,26 @@ function perform(out,rand,{voice,mood,a,b,f0,d,style,flare,lip,grace,flutter,las
      const flute=Math.sin(phi+.06*air)+bright*Math.sin(2*phi)+puff*Math.sin(other);
      v=.51*beak*(.966+.034*trill)*(flute+rasp*(noise-air)*(.32+2*start+tail));
    }else{
-     // The lower oscillator follows a bend a few milliseconds late. Bring it
-     // forward on the swoops and let the three pitch landmarks ring clear.
      const trill=Math.sin(TAU*(roll?29:buzz?36:11)*speed*t+flutter+.72*Math.sin(47*t));
-     let s=a*(chopA?smooth((u-.286)/.052):smooth((u-.213)/.190));
-     s+=(b-a)*(chopB?smooth((u-.62)/.065):smooth((u-.547)/.209));
-     s+=start*(attack+lip)+tail*(release+lip);
-     s+=.245*trill+.85*drift+.235*Math.sin(TAU*41*t+flutter);
-     // A rolling dive and a quick return between the held tones.
-     const curl=Math.sin(TAU*wobble*speed*t+1.9*Math.sin(18*t)+flutter);
-     s+=flare*(x*(chopA?grace*5:grace*2+curl*1.8)+y*(roll?7*curl-3:buzz?-6:chopB?grace*5:3));
+     const curl=TAU*28*speed*t+flutter;
+     let s=a*smooth(.5+(u-.31)/widthA)+(b-a)*smooth(.5+(u-.65)/widthB);
+     const gurgle=roll?(bell(u,.31,.065)+bell(u,.65,.068)):0;
+     s+=attack*start+release*tail;
+     s+=2.45*gurgle*Math.sin(curl);
+     // A shallow vibrato passes close to zero at all three pitch readings.
+     // It limits cancellation when a delayed echo meets a sustained note.
+     s+=.245*trill+.85*drift+.235*Math.sin(TAU*41*t+flutter)+vibrato*Math.sin(TAU*3*(u-.14));
      const hz=clamp(base*2**(s/12),550,3180);
      phi+=dt*hz;
-     lag+=(hz-lag)*.009;
-     other+=dt*lag*(.5+.011*trill+.044*drift);
-     const tremolo=Math.sin(TAU*(heavy?36:buzz?47:24)*t+flutter+4*drift);
-     const vowels=Math.sin(other+.68*Math.sin(.5*other)+.5*tremolo)+.35*Math.sin(other*.5);
-     // Put the rasp on transitions. Strong subharmonics on the held notes
-     // can make the receiver lock to half the intended frequency.
-     const bend=x+y+.65*(start+tail);
-     const grain=rasp+(roll ? .82:.56)*bend;
-     const whistle=Math.sin(phi+grain*Math.sin(other+.4*tremolo)+.06*air);
-     const core=whistle+bright*Math.sin(2*phi+.2)+.045*Math.sin(3*phi-.5);
-     const note=(1-.25*bend)*core+(lowMix+.54*bend)*vowels;
-     // Brief breaths within a syllable stay below the 32 ms word split.
-     const gate=1-(chopA ? .94:.12)*bell(u,.302,notch)-(chopB ? .92:roll ? .26:.10)*bell(u,.648,notch);
-     const burble=1-(roll||buzz ? .34:.14)*bend*(.5+.5*curl);
-     v=.53*gate*burble*(.965+.035*trill+(heavy ? .135:.055)*tremolo)*(note+(.05+.19*start+.13*tail)*air);
+     const pulse=Math.sin(TAU*(heavy?36:buzz?47:24)*t+flutter+4*drift);
+     const gate=(1-(chopA ? .86:.12)*bell(u,.31,notch))*(1-(chopB ? .84:.12)*bell(u,.65,notch));
+     const trillGate=1-gurgle*(.32+.30*Math.cos(curl));
+     // Derive the quiet lower octave from the same phase as the whistle.
+     // A separate oscillator trailing the pitch bends made them sound scratchy.
+     const lower=Math.sin(.5*phi);
+     const note=Math.sin(phi+.05*lower)+bright*Math.sin(2*phi+.2)
+       +.045*Math.sin(3*phi-.5)+throat*lower+rasp*air;
+     v=.53*Math.min(gate,trillGate)*(.96+.04*trill+(heavy ? .10:.055)*pulse)*note;
    }
    out.push(level*v);
  }

@@ -9,6 +9,7 @@ test: build
 	mkdir -p output tmp
 	cd Droidspeak && node verify.cjs
 	node verification/site-check.cjs
+	node verification/mood-check.cjs
 	node verification/speaker-check.cjs
 	node verification/caption-check.cjs
 

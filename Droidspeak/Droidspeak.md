@@ -281,7 +281,9 @@ Apply the tests in order. Each inequality is strict. Values in the gaps give `un
 
 Every syllable in a turn must agree. A conflict or an uncertain syllable vote makes the whole mood `unknown`. Keep any words that were understood. A pitch error alone need not invalidate the mood.
 
-In `voices.wav`, the first syllable gains about 7.0 dB for Pip, 6.8 dB for Rook and 7.6 dB for Brunt. The pitch, speed and rasp change, yet all three sound curious to the listener. Strong automatic gain control can flatten this cue.
+In `voices.wav`, the first syllable gains about 8.7 dB for Pip, 8.2 dB for Rook and 9.2 dB for Brunt. The decoder reads all three as curious. Strong automatic gain control can flatten this cue.
+
+[Listen to Rook ask the same question four ways](https://droidspeak.obscuretone.com/#moods). Calm glides between notes. Curious starts low and climbs. Excited jumps between registers in quick double pulses. Grumpy drops into a growl. The voice shifts each whistle as a whole, preserving the pitch intervals that spell the words.
 
 ## Giving a droid a voice
 

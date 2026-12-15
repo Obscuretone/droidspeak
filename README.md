@@ -20,6 +20,8 @@ The first whistle in a word tells the listener how many syllables to expect. A s
 
 The vocabulary has 5,342 entries and six short forms built from 28 syllables. Pip, Rook and Brunt can each deliver the same words in four moods. The player knows who spoke a scripted line. A microphone recording carries no verified speaker identity.
 
+[Hear Rook ask the same question four ways](https://droidspeak.obscuretone.com/#moods) or [compare the moods in another voice](https://droidspeak.obscuretone.com/lab.html#moods). Each delivery moves whole whistles up or down in pitch. The intervals inside them still spell the same words.
+
 ## Try two devices
 
 1. Open the [sound check](https://droidspeak.obscuretone.com/#check) on a phone and a laptop. Start with low speaker volume, about half a metre apart.

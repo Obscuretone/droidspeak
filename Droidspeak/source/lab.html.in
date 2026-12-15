@@ -263,6 +263,7 @@ if(location.hash==='#flow'){
  $('sentence').value='Yes, I hear you.';
 }
 if(location.hash==='#versions')$('mode').value='versions';
+if(location.hash==='#moods')$('mode').value='mood';
 if(location.hash==='#brunt'){
  $('mode').value='mood';
  $('mVoice').value=$('customVoice').value='Brunt';

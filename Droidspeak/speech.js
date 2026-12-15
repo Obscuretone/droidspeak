@@ -85,12 +85,13 @@ const originals={
 };
 const moods={curious:[1.035,1.00,1.1],excited:[1.1,.84,1.48],calm:[.98,1.04,.63],grumpy:[.91,1.15,1.2]};
 // Prosody: the same stress contour works with every pitch motif and voice.
-function stress(u,mood){
+function stress(u,mood,classic=false){
  const rise=smooth((u-.14)/.66);
+ const depth=classic ? .57:.64;
  switch(mood){
-  case 'curious':return .43+.57*rise;
-  case 'grumpy':return 1-.57*rise;
-  case 'excited':return 1-.61*Math.exp(-(((u-.488)/.175)**2));
+  case 'curious':return (classic ? .43:.36)+depth*rise;
+  case 'grumpy':return 1-depth*rise;
+  case 'excited':return 1-(classic ? .61:.69)*Math.exp(-(((u-.488)/.175)**2));
   default:return .87;
  }
 }
@@ -107,6 +108,18 @@ const profiles={
   Rook:  [1930,.95,.098,.075,.14],
   Brunt: [ 485,1.37,.54,.76,.235]
 };
+// Move the whole syllable so the three pitches that spell it stay in tune.
+// Give curiosity room to climb, excitement a bouncing accent and complaints
+// a downward slide. Brunt starts higher to leave room above the gear floor.
+function inflection(mood,voice,i,count){
+ const p=count===1?1:i/(count-1);
+ switch(mood){
+  case 'curious':return -6+11*p*p;
+  case 'excited':return i%2 ? (voice==='Brunt'?1:-.8):4;
+  case 'grumpy':return (voice==='Brunt'?1:-4)-5*p;
+  default:return voice==='Brunt'?2.2:-2.2-.8*p;
+ }
+}
 // Brunt uses the repetition rate of teeth striking a steel housing as the
 // pitch. The same train of short impacts drives the motor at a lower rate.
 // A table of damped pulses keeps the mesh band-limited and inexpensive.
@@ -124,9 +137,16 @@ function machinery(out,rand,{a,b,f0,d,mood,style,flutter,last}){
  const n=Math.round(d*RATE),dt=TAU/RATE;
  const [,,mesh,rasp,rumble]=profiles.Brunt;
  // Whole-motif transposition keeps the shaft speed above the pitch floor.
- const base=clamp(f0,345*2**(-Math.min(0,a,b)/12),1010*2**(-Math.max(0,a,b)/12));
+ const calm=mood==='calm',lively=mood==='excited',heavy=mood==='grumpy';
+ const base=clamp(f0,345*2**(-Math.min(0,a,b)/12),1150*2**(-Math.max(0,a,b)/12));
  const load=style==='buzz'?1.18:style==='zip' ? .85:1;
- const idle=57+rand()*13, stroke=rand()*.2+.9;
+ const idle=(57+rand()*13)*(heavy ? .83:lively?1.25:1);
+ const stroke=(rand()*.2+.9)*(heavy ? .75:lively?1.45:1);
+ // Leave the gear pitch above the motor and the short metal strikes,
+ // especially in the quiet middle of an excited double pulse.
+ const motorGain=heavy?1.12:lively ? .62:1, impactGain=calm ? .55:1;
+ const wobble=calm ? .32:.19;
+ const release=last&&mood==='curious'?6:heavy?-10:lively?3:-4;
  let angle=0,shaft=flutter,pump=0,air=0,body=0,dust=0,slip=0;
  for(let j=0;j<n;j++){
    const u=j/n,t=j/RATE,left=d-t;
@@ -135,7 +155,7 @@ function machinery(out,rand,{a,b,f0,d,mood,style,flutter,last}){
    // Shift under load. Disengage the gears, then let the next ratio bite.
    const a1=smooth((u-.288)/.048),a2=smooth((u-.624)/.043);
    const start=1-smooth(u/.081),dump=smooth((u-.905)/.095);
-   const s=a*a1+(b-a)*a2-6*start-(last?7:4)*dump+1.1*dust+.19*Math.sin(151*t+flutter);
+   const s=a*a1+(b-a)*a2-6*start+release*dump+1.1*dust+wobble*Math.sin(151*t+flutter);
    const hz=base*2**(s/12);
    // Keep the pressure burst brief on long grumpy syllables. Otherwise
    // the microphone gate can learn the exhaust as the new noise floor.
@@ -167,8 +187,8 @@ function machinery(out,rand,{a,b,f0,d,mood,style,flutter,last}){
    const valve=shift+.95*dump+.4*start;
    const hiss=rasp*load*((.12+.43*knock+1.70*valve)*(air-body)+(.015+.17*valve)*(noise-air));
    const edge=smooth(t/.002)*smooth(left/.008);
-   const level=stress(u,mood)*(mood==='excited'?1:1+.10*bell(u,.475,.136));
-   out.push(.78*edge*level*Math.tanh(drive+motor+blow+hiss));
+   const level=stress(u,mood)*(lively?1:1+(calm ? .20:.10)*bell(u,.475,.136));
+   out.push(.78*edge*level*Math.tanh(drive+motor*motorGain+blow*impactGain+hiss));
  }
 }
 
@@ -179,12 +199,17 @@ function perform(out,rand,{voice,mood,a,b,f0,d,style,flare,lip,grace,flutter,las
  const roll=style==='warble'||style==='pulse',cut=style==='double'||style==='zip',buzz=style==='buzz';
  const n=Math.round(d*RATE), dt=TAU/RATE;
  // Transpose the entire motif together if a performance would run out of range.
- // Keep Rook's sustained notes close to the 1.1–2.5 kHz reference band.
- const top=voice==='Rook'?2550+90*lip:3940;
+ // Reserve extra high notes for the bounce and the end of a question.
+ const calm=mood==='calm',lively=mood==='excited',heavy=mood==='grumpy';
+ const high=lively||mood==='curious'&&last;
+ const top=bird?(high?4280:3940):(high?3200:2550)+90*lip;
  const base=clamp(f0,360*2**(-Math.min(0,a,b)/12),top*2**(-Math.max(0,a,b)/12));
- const flick=({curious:1,grumpy:-1,excited:.8,calm:-.35})[mood];
- const end=last?flick:(grace*.5-.22);
+ const end=heavy?-1.2:calm?-.25:lively ? .94:last?1.45:.35;
  const turn=rand(), speed=.88+rand()*.24;
+ const chopA=lively||(!calm&&(cut||roll||turn<.55));
+ const chopB=lively||(!calm&&(cut||(!buzz&&turn>.72)));
+ const lowMix=sub*(heavy?1.38:calm ? .45:buzz?1.46:1);
+ if(calm)flare=.2;
  let phi=0,air=0,drift=0,other=0;
  for(let j=0;j<n;j++){
    const u=j/n,t=j/RATE,left=d-t;
@@ -192,7 +217,7 @@ function perform(out,rand,{voice,mood,a,b,f0,d,style,flare,lip,grace,flutter,las
    air+=.31*(noise-air);drift+=.022*(air-drift);
    const edge=smooth(t/.0045)*smooth(left/(bird ? .010:.013));
    // A little lift in the middle resists cancellation from early reflections.
-   const level=edge*stress(u,mood)*(mood==='excited'?1:1+.098*bell(u,.475,.136));
+   const level=edge*stress(u,mood)*(lively?1:1+(calm ? .20:.098)*bell(u,.475,.136));
    const start=1-smooth(u/.094),tail=smooth((u-.895)/.105);
    const x=bell(u,.312,.054),y=bell(u,.655,.054);
    let v;
@@ -202,13 +227,13 @@ function perform(out,rand,{voice,mood,a,b,f0,d,style,flare,lip,grace,flutter,las
      const song=TAU*speed*t*(16+13*u)+flutter;
      const trill=Math.sin(song+.45*Math.sin(song*.53));
      let s=a*smooth((u-.224)/.165)+(b-a)*smooth((u-.578)/.157);
-     s+=(-9+lip)*start+(7*end-2+lip)*tail;
+     s+=((heavy?5:calm?-3:-9)+lip)*start+(7*end-2+lip)*tail;
      s+=flare*(x*(5.2+3.1*trill)+y*(grace*4.8+(roll?5.8:3.4)*trill));
      s+=.21*trill+.09*Math.sin(47*t+flutter)+.15*Math.sin(277*t)+.36*drift;
      const hz=clamp(base*2**(s/12),650,4930);
      phi+=dt*hz;
      other+=dt*hz*(1.012+.38*x-.27*y+.15*tail);
-     const beak=1-.76*bell(u,.358,.026)-.67*bell(u,.601,.022);
+     const beak=1-(calm ? .22:1)*(.76*bell(u,.358,.026)+.67*bell(u,.601,.022));
      const puff=.026+.14*(x+y+start+tail);
      const flute=Math.sin(phi+.06*air)+bright*Math.sin(2*phi)+puff*Math.sin(other);
      v=.51*beak*(.966+.034*trill)*(flute+rasp*(noise-air)*(.32+2*start+tail));
@@ -216,25 +241,26 @@ function perform(out,rand,{voice,mood,a,b,f0,d,style,flare,lip,grace,flutter,las
      // Astromech: short keyed notes alternate with a connected, wide bend.
      // A lower oscillator lags behind the whistle like a voiced vowel.
      const trill=Math.sin(TAU*(roll?29:buzz?36:11)*speed*t+flutter+.72*Math.sin(47*t));
-     const chopA=cut||roll||turn<.55, chopB=cut||(!buzz&&turn>.72);
      let s=a*(chopA?smooth((u-.286)/.052):smooth((u-.213)/.190));
      s+=(b-a)*(chopB?smooth((u-.62)/.065):smooth((u-.547)/.209));
-     s+=start*(buzz?6:-7+lip)+tail*(end*8+lip);
-     s+=.235*trill+.85*drift+.184*Math.sin(TAU*41*t+flutter);
+     s+=start*(heavy?6:calm?-2:-7+lip)+tail*(end*8+lip);
+     s+=.235*trill+.85*drift+(calm ? .28:.184)*Math.sin(TAU*41*t+flutter);
      s+=flare*(x*(chopA?grace*3:1.6*trill)+y*(roll?6.3*trill:buzz?-4.3:grace*3.3));
      const hz=clamp(base*2**(s/12),490,3890);
      phi+=dt*hz;
      const throat=.5+.011*trill+.044*drift;
      other+=dt*hz*throat;
-     const tremolo=Math.sin(TAU*(buzz?47:24)*t+flutter+4*drift);
+     const tremolo=Math.sin(TAU*(heavy?36:buzz?47:24)*t+flutter+4*drift);
      const vowels=Math.sin(other+.68*Math.sin(.5*other)+.5*tremolo)+.35*Math.sin(other*.5);
-     const grain=rasp+(buzz ? .13:.045)+(roll ? .48:.18)*(x+y);
+     // Put the rasp on transitions. Strong subharmonics on the held notes
+     // can make the receiver lock to half the intended frequency.
+     const grain=heavy ? .18+.65*(x+y):calm ? .05:rasp+(buzz ? .13:.045)+(roll ? .48:.18)*(x+y);
      const note=Math.sin(phi+grain*Math.sin(other+.4*tremolo)+.07*air)
-       +bright*Math.sin(2*phi+.2)+sub*(buzz?1.46:1)*vowels;
+       +bright*Math.sin(2*phi+.2)+lowMix*vowels;
      // Brief breaths within a syllable stay below the 32 ms word split.
      const notch=Math.min(.049,.012/d);
      const gate=1-(chopA ? .95:.26)*bell(u,.306,notch)-(chopB ? .93:roll ? .35:.18)*bell(u,.652,notch);
-     v=.53*gate*(.965+.035*trill+.055*tremolo)*(note+(.05+.19*start+.13*tail)*air);
+     v=.53*gate*(.965+.035*trill+(heavy ? .16:.055)*tremolo)*(note+(.05+.19*start+.13*tail)*air);
    }
    out.push(level*v);
  }
@@ -257,6 +283,8 @@ function render(words,voice='Pip',mood='curious',take=0,classic,compact) {
  const empty=sec=>{for(let k=0;k<Math.round(sec*RATE);k++)out.push(0)};
  empty(.055);
  const units=compact?phrasing(words):words.map(w=>lexicon.get(w));
+ const count=units.reduce((n,unit)=>n+unit.ids.length,0);
+ let note=0;
  for(let w=0;w<units.length;w++){
    const {word,ids,seconds:beat}=units[w];
    const startWord=out.length;
@@ -271,7 +299,10 @@ function render(words,voice='Pip',mood='curious',take=0,classic,compact) {
      const rhythm=classic?1:voice==='Rook'?(zip ? .84:fluttering?1.04:1):voice==='Pip'&&last?1.04:1;
      const d=clamp(seconds*rhythm*tempo*stretch*(.892+.207*rand())*(last?1.15:pickup ? .83:.955),.16,.77);
      const offset=-(Math.min(0,a,b)+Math.max(0,a,b))/2;
-     const f0=hz*key*2**((offset+1.6*Math.sin(3.4*w+2.4*z+take*.83)+rand()-.5)/12);
+     const swing=1.6*Math.sin(3.4*w+2.4*z+take*.83),jitter=rand();
+     const shift=classic ? offset+swing+jitter-.5
+       :offset+inflection(mood,voice,note++,count)+.45*(swing+jitter-.5);
+     const f0=hz*key*2**(shift/12);
      const n=Math.round(d*RATE);
      const flutter=rand()*TAU,grace=rand()>.6?1:-1,lip=(rand()-.5)*3;
      if(!classic){
@@ -299,7 +330,7 @@ function render(words,voice='Pip',mood='curious',take=0,classic,compact) {
          const freq=clamp(f0*2**(s/12),280,4390);
          phi+=TAU*freq/RATE;
          const rumble=Math.sin(TAU*(buzz?41:29)*t+2.3*grain+flutter);
-         let env=smooth(t/.005)*smooth((d-t)/.014)*stress(u,mood);
+         let env=smooth(t/.005)*smooth((d-t)/.014)*stress(u,mood,true);
          env*=(1-dip*g1)*(1-(fluttering||zip ? .85:split ? .50:.16)*g2);
          env*=.93+.07*trill+(rasp*.35+(buzz ? .038:0))*rumble;
          const grit=rasp*(buzz?1.17:1)*(mood==='grumpy'?1.1:1);

@@ -112,6 +112,7 @@ function checkVectors() {
   for(const item of m.files){
     const data = fs.readFileSync(path.join(vectors, item.file));
     assert.equal(sha256(data),item.sha256,'SHA-256 mismatch for '+item.file);
+    assert.equal(sha256(pack(renderVectors(item.turns))),item.sha256,'Classic voice drift in '+item.file);
     assert.equal((data.length - 44)/2, item.samples);
     assert.deepEqual(item.turns, plans[item.file]);
     check(data, item.turns, item.file);

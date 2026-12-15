@@ -6,7 +6,7 @@ const demo=$('audio');
 const clips=[
  ['voices','One question, three voices','Pip · Rook · Brunt','Voice comparison','Start at low volume. Listen for Pip’s birdsong, Rook’s sliding whistles and Brunt’s gears.'],
  ['workshop','The jammed third leg','Pip and Brunt in the workshop','Conversation','Pip chirps first. Brunt answers, then explains what’s jammed. Pip offers to help.'],
- ['moods','One voice, four moods','Rook asks the same question','Mood comparison','The relative pitch carries words. Changes in emphasis carry mood.'],
+ ['moods','One voice, four moods','Rook asks the same question','Mood comparison','Listen for the smooth glide, the questioning rise, the quick double pulses and the low growl.'],
  ['dialogue','A change of plans','Pip and Rook negotiate a trip','Conversation','The question marker is the sweeping whistle at the start of Pip’s turns.']
 ];
 const audioData=/*CLIPS*/{};
@@ -195,7 +195,7 @@ tracks.forEach(([src,title,subtitle,group,d],i)=>{
 $('play').onclick=playback;
 window.addEventListener('resize',refresh);
 for(let event of ['play','pause','ended','seeked','loadedmetadata','timeupdate'])demo.addEventListener(event,refresh);
-selectClip(location.hash==='#workshop'?tracks.findIndex(track=>track[0]==='workshop'):0);
+selectClip(Math.max(0,tracks.findIndex(([name])=>location.hash==='#'+name)));
 function mode(pair){
  demo.pause();
  if(!pair&&window.endPair)window.endPair();

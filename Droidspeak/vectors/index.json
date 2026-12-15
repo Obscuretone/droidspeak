@@ -1,0 +1,281 @@
+{
+  "version": "0.3",
+  "hz": 24000,
+  "encoding": "PCM_S16LE",
+  "channels": 1,
+  "files": [
+    {
+      "file": "lexicon.wav",
+      "sha256": "cd469fc8f60ae07405631a907b848b0f464fbc73d6471dcfcf39d8a7e3008faa",
+      "samples": 277598,
+      "turns": [
+        {
+          "words": [
+            "ask"
+          ],
+          "tone": "calm",
+          "voice": "Pip",
+          "take": 0
+        },
+        {
+          "words": [
+            "yes"
+          ],
+          "tone": "curious",
+          "voice": "Rook",
+          "take": 1
+        },
+        {
+          "words": [
+            "no"
+          ],
+          "tone": "excited",
+          "voice": "Brunt",
+          "take": 2
+        },
+        {
+          "words": [
+            "go"
+          ],
+          "tone": "grumpy",
+          "voice": "Pip",
+          "take": 3
+        },
+        {
+          "words": [
+            "kitchen"
+          ],
+          "tone": "calm",
+          "voice": "Rook",
+          "take": 4
+        },
+        {
+          "words": [
+            "dock"
+          ],
+          "tone": "curious",
+          "voice": "Brunt",
+          "take": 5
+        },
+        {
+          "words": [
+            "window"
+          ],
+          "tone": "excited",
+          "voice": "Pip",
+          "take": 6
+        },
+        {
+          "words": [
+            "battery"
+          ],
+          "tone": "grumpy",
+          "voice": "Rook",
+          "take": 7
+        },
+        {
+          "words": [
+            "low"
+          ],
+          "tone": "calm",
+          "voice": "Brunt",
+          "take": 8
+        },
+        {
+          "words": [
+            "good"
+          ],
+          "tone": "curious",
+          "voice": "Pip",
+          "take": 9
+        },
+        {
+          "words": [
+            "body"
+          ],
+          "tone": "excited",
+          "voice": "Rook",
+          "take": 10
+        },
+        {
+          "words": [
+            "level"
+          ],
+          "tone": "grumpy",
+          "voice": "Brunt",
+          "take": 11
+        },
+        {
+          "words": [
+            "tilted"
+          ],
+          "tone": "calm",
+          "voice": "Pip",
+          "take": 12
+        },
+        {
+          "words": [
+            "path"
+          ],
+          "tone": "curious",
+          "voice": "Rook",
+          "take": 13
+        },
+        {
+          "words": [
+            "clear"
+          ],
+          "tone": "excited",
+          "voice": "Brunt",
+          "take": 14
+        },
+        {
+          "words": [
+            "blocked"
+          ],
+          "tone": "grumpy",
+          "voice": "Pip",
+          "take": 15
+        }
+      ]
+    },
+    {
+      "file": "dialogue.wav",
+      "sha256": "15c57e490aa8e2e4abb2b4e821fb24c2bfacb780493385a35ce41cad0b0b3ca9",
+      "samples": 130557,
+      "turns": [
+        {
+          "words": [
+            "ask",
+            "go",
+            "kitchen"
+          ],
+          "tone": "curious",
+          "voice": "Pip",
+          "take": 0
+        },
+        {
+          "words": [
+            "no",
+            "battery",
+            "low"
+          ],
+          "tone": "grumpy",
+          "voice": "Rook",
+          "take": 1
+        },
+        {
+          "words": [
+            "ask",
+            "go",
+            "dock"
+          ],
+          "tone": "curious",
+          "voice": "Pip",
+          "take": 2
+        },
+        {
+          "words": [
+            "yes",
+            "go",
+            "dock"
+          ],
+          "tone": "excited",
+          "voice": "Rook",
+          "take": 3
+        }
+      ]
+    },
+    {
+      "file": "everyday.wav",
+      "sha256": "8377820315bd3f737e274f74acf5020ef8cf991f7b04a25071dc94d8b4b7159e",
+      "samples": 213157,
+      "turns": [
+        {
+          "words": [
+            "hello",
+            "friend"
+          ],
+          "tone": "excited",
+          "voice": "Pip",
+          "take": 8
+        },
+        {
+          "words": [
+            "i",
+            "need",
+            "help"
+          ],
+          "tone": "grumpy",
+          "voice": "Brunt",
+          "take": 9
+        },
+        {
+          "words": [
+            "ask",
+            "you",
+            "need",
+            "help"
+          ],
+          "tone": "curious",
+          "voice": "Rook",
+          "take": 10
+        },
+        {
+          "words": [
+            "my",
+            "left",
+            "wheel",
+            "stuck"
+          ],
+          "tone": "calm",
+          "voice": "Brunt",
+          "take": 11
+        }
+      ]
+    },
+    {
+      "file": "status.wav",
+      "sha256": "57d6df8085da59366fdb24b5b4428e0ad46abf337a93e92ee464f9f39310402c",
+      "samples": 96510,
+      "turns": [
+        {
+          "words": [
+            "ask",
+            "body"
+          ],
+          "tone": "curious",
+          "voice": "Pip",
+          "take": 4
+        },
+        {
+          "words": [
+            "body",
+            "tilted"
+          ],
+          "tone": "calm",
+          "voice": "Brunt",
+          "take": 5
+        },
+        {
+          "words": [
+            "ask",
+            "path"
+          ],
+          "tone": "excited",
+          "voice": "Pip",
+          "take": 6
+        },
+        {
+          "words": [
+            "path",
+            "blocked"
+          ],
+          "tone": "grumpy",
+          "voice": "Brunt",
+          "take": 7
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+.github-corner{position:absolute;top:0;right:0;z-index:1;width:76px;height:76px;color:#f5fff9;line-height:0;clip-path:polygon(0 0,100% 0,100% 100%)}
+.github-corner svg{display:block;width:100%;fill:#112f31}
+.github-corner:hover svg,.github-corner:focus-visible svg{fill:#006957}
+.github-corner:focus-visible svg{stroke:#ffb48b;stroke-width:7px}
+@media(prefers-reduced-motion:no-preference){
+ .github-corner .octo-arm{transition:transform .2s}
+ .github-corner:hover .octo-arm,.github-corner:focus-visible .octo-arm{transform:rotate(-22deg)}
+}
+@media(max-width:1180px){.voice-lab header{padding-right:50px}}
+@media(max-width:790px){.listening-room header{padding-right:55px}}
+@media(max-width:520px){
+ .github-corner{width:56px;height:56px}
+ .voice-lab header,.listening-room header{padding-right:38px}
+}
+@media(max-width:360px){
+ header .brand{font-size:17px;gap:6px}
+ header .brand svg{width:26px}
+ header .micro{font-size:9px;letter-spacing:0}
+}
+#spec{margin-top:26px;border-top:1px solid #cbd8d0;padding:20px 1px 0}
+#spec h2{font-size:19px;line-height:1.25;letter-spacing:-.45px}
+#spec p{font-size:14px;line-height:1.5;color:#445e5a;max-width:63ch;margin:9px 0 0}
+#spec h2+p{margin-top:5px;font-size:13px;font-weight:620;color:#006957}
+#spec code{font:600 .95em ui-monospace,monospace;color:var(--ink);white-space:nowrap}
+.spec-links{display:flex;gap:0 22px;flex-wrap:wrap;margin-top:5px}
+.spec-links a{display:inline-flex;align-items:center;min-height:44px;gap:6px;font-size:14px;font-weight:650;color:#006957;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#85b7a9}
+.spec-links a:hover{text-decoration-color:currentColor}
+.spec-links a:focus-visible{outline:3px solid #d87938;outline-offset:1px}
+.spec-links svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}

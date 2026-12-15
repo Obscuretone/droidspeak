@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f4ed">
+<title>Droidspeak · Listening room</title>
+<style>
+*{box-sizing:border-box}body{--ink:#142f31;--sea:#006957;--rust:#aa4322;--mute:#536765;--paper:#fffffc;--border:#d5ded5;margin:0;background:#f4f4ed;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:655px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit;touch-action:manipulation}button,a,summary,select{cursor:pointer;-webkit-tap-highlight-color:transparent}button{border:none;padding:0;background:none}button:disabled{opacity:.6;cursor:default}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #d87938;outline-offset:3px}a{color:var(--sea);text-underline-offset:4px}
+[hidden]{display:none!important}
+header,nav,.line,.brand,.flex,.track,.play,.icons,footer{display:flex;align-items:center;gap:10px}header,.line,footer{justify-content:space-between}
+.brand{font-size:23px;font-weight:780;letter-spacing:-1px}.brand svg{width:34px;stroke:var(--sea);stroke-width:5;stroke-linecap:round}header a{font-size:14px;font-weight:620;text-decoration:none}
+nav{margin:20px 0;background:#e4e9e1;padding:4px;border-radius:14px;gap:5px}nav button{color:var(--mute);font-size:15px;font-weight:650;flex:1;min-height:43px;border-radius:11px}nav [aria-pressed=true]{background:var(--paper);box-shadow:0 1px 5px #29453e22;color:var(--ink)}
+.hero{background:#112f31;color:#fffef8;border-radius:23px;padding:23px;position:relative;overflow:hidden}
+.small,.tag,.time{font-family:ui-monospace,'SFMono-Regular',monospace;font-size:11px;font-weight:650;line-height:1.4;letter-spacing:1.3px;text-transform:uppercase}.hero .small{color:#8be1ca}.time{letter-spacing:0;font-size:12px;font-variant-numeric:tabular-nums;color:#c7dfd9}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,5vw,33px);letter-spacing:-1.05px;line-height:1.15;margin:6px 0 8px;font-weight:690}h2{font-size:19px;font-weight:720;letter-spacing:-.5px}
+#identity{color:#9cddcc;font-size:15px;font-weight:700;line-height:1.4}
+#solo{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;margin:-5px 0;border-radius:10px;background:#214644;font-size:13px;font-weight:630;color:#b6f6df}
+#solo svg,.transcript svg{width:11px;height:11px;fill:currentColor}
+#solo:active{background:#325e5a}
+#translation{min-height:1.2em;color:#eef6f3;font-size:22px;font-weight:530;letter-spacing:-.4px;line-height:1.2;margin-top:4px}
+#translation .sounding{color:#ffbc99;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.19em}
+#syllables{min-height:1.4em;white-space:pre-wrap;font:600 15px/1.4 ui-monospace,'SFMono-Regular',monospace;letter-spacing:.04em;color:#a8c9c5;margin:9px 0 14px}
+#syllables .sounding{background:#ffbc99;box-shadow:0 0 0 2px #ffbc99;border-radius:2px;color:#112f31}
+@media(max-width:360px){#translation{min-height:2.4em}}
+#trackName{font-weight:730}
+#wave{width:100%;height:75px;display:block;margin:7px 0 12px}#play,.start{width:100%;min-height:54px;border-radius:13px;background:#98edd1;color:#113b34;display:flex;justify-content:center;align-items:center;gap:10px;font-weight:720;letter-spacing:-.15px}
+#play svg,.track svg{width:16px;height:16px;fill:currentColor;flex-shrink:0}#play svg{width:19px;height:19px}
+#play:active,.start:active{opacity:.82}.hint{font-size:13px;color:var(--mute);line-height:1.5;margin:10px 0}.inline{font-size:14px;color:var(--mute)}
+#list,.panel,details{border:1px solid var(--border);background:var(--paper);border-radius:18px;overflow:hidden}#list{margin-top:10px}
+.track{text-align:left;min-height:67px;padding:12px 14px;gap:12px;width:100%}.track+.track{border-top:1px solid var(--border)}.track[aria-pressed=true]{color:var(--sea);background:#e6f5ec}
+.track .icon{display:grid;place-items:center;border-radius:100%;width:34px;height:34px;flex-shrink:0;background:#edf1eb;color:var(--sea)}.track[aria-pressed=true] .icon{background:var(--sea);color:white}
+.track strong,.track em{display:block}.track strong{font-size:15px;letter-spacing:-.2px;font-weight:680}.track em{font-style:normal;font-size:13px;color:var(--mute);line-height:1.35;margin-top:2px}.track .length{margin-left:auto;font:12px ui-monospace,monospace;color:var(--mute)}
+details{padding:13px 16px;margin:14px 0}summary{font-size:15px;font-weight:650}.transcript button{display:block;text-align:left;width:100%;font-size:15px;min-height:44px;padding:9px 0 9px 22px}.transcript button+button{border-top:1px solid var(--border)}.transcript svg{margin:0 11px 0 -22px}.transcript svg,.transcript b{color:var(--sea)}.transcript .current{font-weight:650}
+footer{font-size:13px;justify-content:center;gap:17px;flex-wrap:wrap;margin:26px 0 6px}footer a{font-weight:600;text-decoration:none}
+.panel{padding:20px;margin-bottom:16px}
+label{display:block;font-size:14px;font-weight:630;color:var(--mute)}select{display:block;min-height:47px;width:100%;border-radius:10px;border:1px solid #cad7cd;background:white;color:var(--ink);font-size:16px;padding:6px 10px;margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.start{background:var(--sea);color:white}.start.live{background:var(--rust)}.badge{font-size:12px;font-weight:700;color:var(--sea);background:#e3f3e9;padding:4px 8px;border-radius:8px}
+.original{display:flex;align-items:center;gap:8px;margin:0 0 12px;min-height:36px;cursor:pointer}.original input{margin:0;width:18px;height:18px;accent-color:var(--sea)}.grid label{min-width:0}
+#status{font-weight:670;letter-spacing:-.25px}.meter{height:6px;background:#d9e8e0;margin:10px 0 12px;border-radius:6px;overflow:hidden}.meter div{height:100%;width:0%;background:#008970;border-radius:5px}
+#report{margin:14px 0 6px;padding:14px;border-radius:12px;background:#f0f4ef}
+#report h3{font-size:16px;margin:0}#saveRun{color:var(--sea);font-size:14px;font-weight:700;padding:8px 0}
+#reviewAudio{display:block;width:100%;margin-top:10px}#reviewForm{margin-top:6px;font-size:13px}
+#history{padding-top:5px;max-height:410px;overflow:auto}#history article{margin-top:10px;border-radius:12px;padding:11px 12px;background:#f0f3ee}
+#history article.said{background:#dbf2e8}#history article.heard{background:#fdf0e3}#history .said .tag{color:var(--sea)}#history .heard .tag{color:#893617}#history p{font-size:17px;margin:3px 0;font-weight:615}.gloss{font:12px ui-monospace,monospace;color:var(--mute);overflow-wrap:anywhere}
+#notes{font-size:14px;line-height:1.5;color:var(--mute)}ol{padding-left:20px;font-size:15px;margin-bottom:8px}li+li{margin-top:6px}#warning{background:#ffead8;color:#823617;padding:12px;border-radius:12px;margin-top:10px;font-size:14px}
+@media(max-width:430px){main{padding-left:14px;padding-right:14px}nav{margin:16px 0}.hero{padding:19px}#wave{height:61px}#translation{font-size:20px}.panel{padding:16px}.track{gap:10px;padding:10px 12px}.track .length{font-size:11px}.grid{gap:9px}select{padding:5px}}
+@media(max-width:350px){.grid{grid-template-columns:1fr}nav button{font-size:14px}.track .length{display:none}}
+/*PROJECT_STYLE*/
+</style></head>
+<body class="listening-room"><!--CORNER--><main>
+<header><div class="brand"><svg viewBox="0 0 40 36" fill="none" aria-hidden="true"><path d="M3 15v6m8-13v20m8-25v30m8-23v16m8-12v8"/></svg>Droidspeak /*VERSION*/</div><a href="lab">Voice lab</a></header>
+<nav aria-label="Listening modes"><button id="listenTab" aria-pressed="true">Listen</button><button id="pairTab" aria-pressed="false">Two devices</button></nav>
+<section id="listenPanel">
+<div class="hero">
+<div class="line"><span class="small" id="trackNo">Voice comparison</span><span class="time" id="time">0:00 / 0:04</span></div>
+<h1 id="trackName">One question, three voices</h1>
+<canvas id="wave" width="960" height="144" aria-label="Sound spectrum from bass to treble, with playback progress below"></canvas>
+<div class="line"><p id="identity">Pip · curious</p><button id="solo"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 1L19 10L4 19Z"/></svg>Play line</button></div>
+<p id="translation">“Shall we go to the dock?”</p>
+<p id="syllables" aria-label="Droidspeak syllables"></p>
+<button id="play" class="play">Play voices</button>
+</div>
+<audio playsinline preload="metadata" id="audio"></audio>
+<p class="hint" id="listenHelp">Start at low volume. Listen for Pip’s birdsong, Rook’s sliding whistles and Brunt’s gears.</p>
+<div id="list"></div>
+<p class="hint"><a href="lab#flow">Hear both versions of “Yes, I hear you”</a> · <a href="lab#brunt">Brunt solo</a> · <a href="lab#versions">Original and new voices</a></p>
+<details><summary>Read along or play a single line</summary><div id="lines" class="transcript"></div></details>
+<noscript><p><a href="voices.mp3">Listen to the three voices</a></p><p><a href="workshop.mp3">Hear the workshop scene</a></p></noscript>
+</section>
+<section id="pairPanel" hidden>
+<div class="panel"><div class="line"><h2>Start a conversation</h2><span class="badge">Live audio</span></div>
+<ol><li>On the phone, choose <b>Answer</b> and start it first.</li><li>On the laptop, open this same page and choose <b>Ask</b>. Pick another voice and start.</li></ol>
+<p class="hint">For a sound check, choose “Can you hear me?” on the asking device. Keep both screens open and speakers on. Try half a metre apart in a quiet room.</p>
+<div class="grid">
+<label>This device<select id="role"><option value="reply">Answer</option><option value="lead">Ask</option></select></label>
+<label>Voice<select id="voice"><option value="Pip">Pip · birdsong</option><option value="Rook">Rook · astromech</option><option value="Brunt">Brunt · industrial</option></select></label>
+<label>Mood<select id="mood"><option value="auto">Automatic</option><option value="curious">Curious</option><option value="calm">Calm</option><option value="excited">Excited</option><option value="grumpy">Grumpy</option></select></label>
+<label id="senseLabel">Simulated state<select id="sense"><option value="low">Low battery</option><option value="ok">All clear</option><option value="block">Blocked</option><option value="tilt">Tilted</option></select></label>
+<label id="questionLabel" hidden>Ask about<select id="question"><option value="rotate">Rotate topics</option><option value="ask you hear me">Can you hear me?</option><option value="ask go kitchen">Kitchen</option><option value="ask go window">Window</option><option value="ask go dock">Dock</option><option value="ask battery">Battery</option><option value="ask body">Balance</option><option value="ask path">Path</option></select></label>
+</div>
+<label class="original"><input id="classic" type="checkbox"> Use original v0.3 voices</label>
+<button id="connect" class="start">Start answering</button>
+<p id="warning" role="alert" hidden></p>
+<p class="hint">Allow microphone access on both devices. The sound stays on each device. Tap Stop to release the mic.</p>
+</div>
+<div class="panel"><div class="line"><span id="status" role="status">Microphone off</span><span class="tag" id="score">0 heard</span></div>
+<div class="meter"><div id="level"></div></div>
+<p id="notes">Each droid listens for real whistles and replies in turn. The meter shows microphone activity.</p>
+<section id="report" hidden aria-label="Last run">
+<div class="line"><h3>Last run</h3><button id="saveRun">Save log ↓</button></div>
+<p class="hint" id="counts"></p>
+<div id="sentTakes">
+<label>Replay a sent line<select id="take"></select></label>
+<p class="gloss" id="reviewForm"></p>
+<audio id="reviewAudio" controls playsinline preload="metadata"></audio>
+</div>
+<p class="hint">Replay uses the original synthesis settings. No microphone audio is saved. Save the log before starting another run.</p>
+</section>
+<div id="history" aria-live="polite"></div></div>
+<details><summary>Connection tips</summary><p class="hint">Use Safari or Chrome over HTTPS. If the microphone is unavailable inside an app, open the link directly in your browser and allow microphone access there. Watch the meter while the other droid speaks. Lower the volume if it stays full. Avoid Bluetooth and move away from fans and bare walls.</p><p class="hint">The droids exchange sound through the air. There is no message relay. The counter counts recognized turns. Mood can be unknown when emphasis is unclear. The readings are simulated.</p></details>
+</section>
+<!--SPEC-->
+<footer><a href="lab">Voice lab</a><a href="#listenTab">Back to top ↑</a></footer>
+</main>
+<script type="text/plain" id="lexicon">/*DICTIONARY*/</script>
+<script>/*SPEECH*/</script>
+<script>/*CAPTURE*/</script>
+<script>/*PLAYER*/</script>
+<script>/*PAIR*/</script>
+</body></html>

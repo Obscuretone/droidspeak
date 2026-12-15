@@ -1,0 +1,333 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Droidspeak · Voice lab</title>
+<style>
+*{box-sizing:border-box}body{--ink:#172a31;--steel:#51656b;--a:#006858;--b:#A34020;--border:#d6deda;--paper:#fffffc;margin:0;background:#f1f3ee;color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1060px;padding:30px 30px 50px;margin:auto}header,.row,.brand,.act,.speaker{display:flex;align-items:center;gap:10px}header,.between{justify-content:space-between}header{margin-bottom:26px}.brand{font-weight:780;letter-spacing:-.5px;font-size:21px}.mark{color:var(--a);height:35px}
+small,.micro,.tag{font: bold 11px/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.35px;color:var(--steel)}
+h1{font-size:clamp(30px,5vw,46px);letter-spacing:-1.8px;line-height:1.1;margin:8px 0 10px}h2{font-size:19px;letter-spacing:-.5px;margin:0}
+p{color:var(--steel);margin:6px 0 18px}.sub{font-size:15px;max-width:760px}button,select,.file{font:inherit;color:inherit;cursor:pointer;border:1px solid #c5d2cd;border-radius:9px;padding:10px 14px;background:var(--paper);font-size:14px;font-weight:600}button:hover,select:hover,.file:hover{border-color:var(--a);background:#ecf4f1}button:focus-visible,select:focus-visible,summary:focus-visible,.file:focus-within{outline:3px solid #279c90;outline-offset:2px}
+button:active{transform:translateY(1px)}.layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:18px;align-items:start}
+.box{background:var(--paper);border:1px solid var(--border);border-radius:17px;overflow:hidden;box-shadow:0 3px 5px #1e483007}
+.panel{padding:20px}.speaker{font-weight:760;letter-spacing:-.3px;color:var(--a)}.rook{color:var(--b)}.led{height:10px;width:10px;display:inline-block;background:currentColor;border-radius:50%;outline:3px solid #007b660e}.split{border-top:1px solid var(--border);margin:20px 0 16px}
+label.field{display:block;margin-top:14px;font-size:13px;font-weight:620;color:var(--steel)}select{width:100%;margin-top:6px;color:var(--ink);padding:10px 8px}
+.switch{display:flex;align-items:center;justify-content:space-between;margin-top:15px;cursor:pointer;font-size:14px;font-weight:550}
+.switch input{appearance:none;width:35px;height:21px;margin:0;border-radius:20px;background:#dae1de;cursor:pointer}.switch input:before{content:'';display:block;width:15px;height:15px;border-radius:50%;margin:3px;background:white;box-shadow:0 1px 3px #0002}.switch input:checked{background:var(--b)}.switch input:checked:before{margin-left:17px}
+.note{font-size:13px;color:var(--steel);margin:8px 0 2px;line-height:1.45}.act{margin-top:22px;flex-wrap:wrap}.primary{background:var(--a);color:white;border:1px solid transparent;flex:1;min-height:45px}.primary:hover{background:#095849}.save{min-height:45px}
+.screen{background:#112d32;color:white;padding:16px 20px 12px}.screen .micro{color:#cae8dc}.screen canvas{width:100%;height:74px;display:block;margin-top:8px}
+.turns{padding:0 0 1px}.turn{border-top:1px solid #dce5e1;padding:14px 20px;position:relative}.turn:first-child{border-top:0}.turn.active{background:#f1f8f4;box-shadow:inset 4px 0 var(--a)}.turn.active.alt{background:#fff6ef;box-shadow:inset 4px 0 var(--b)}
+.turn p{font-weight:620;font-size:18px;letter-spacing:-.35px;margin:3px 0 9px;color:var(--ink)}.turn .row:first-child{font-size:14px}.word{padding:5px 10px;border:none;background:#e6f2ee;color:var(--a);border-radius:6px;font: bold 12px/1.3 ui-monospace,monospace;text-transform:uppercase}.alt .word{color:var(--b);background:#faede4}.word.on,.alt .word.on{color:#fff;background:var(--ink)}.turn .row:first-child{flex-wrap:wrap}.turn .micro{margin-right:auto}.replay{margin-left:auto;padding:3px 10px;color:var(--steel);font-size:12px}
+.hint{padding:11px 20px 13px;color:var(--steel);font-size:13px;border-top:1px solid var(--border)}.wordline{display:flex;gap:6px;flex-wrap:wrap}
+details{margin-top:17px}summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-weight:680;letter-spacing:-.3px;padding:16px 20px}summary:after{content:'+';font-size:22px;font-weight:400}details[open] summary:after{content:'−'}summary::-webkit-details-marker{display:none}.below{padding:0 20px 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:9px;margin:14px 0}.sample{padding:7px;color:var(--a)}.sample svg{display:block;width:100%;height:34px}#imported{margin-top:15px;overflow-wrap:anywhere}.file{display:inline-block;position:relative}.file input{position:absolute;inset:0;width:100%;opacity:0}footer{color:var(--steel);font-size:13px;margin-top:20px}
+@media(max-width:760px){main{padding:18px 14px 38px}.layout{grid-template-columns:1fr;gap:12px}header{margin-bottom:17px}.panel{padding:16px}.switch{min-height:28px;margin-top:8px}.split{margin:14px 0}.act{margin-top:14px}h1{letter-spacing:-1.25px}.turn p{font-size:17px}.turn{padding:14px}.field select{font-size:16px}.micro{font-size:10px;letter-spacing:.8px}.screen{padding:13px 15px 6px}}
+.compare{padding:19px 20px;margin:0 0 18px}.wrap{flex-wrap:wrap}.compare h2{font-size:22px;margin-top:3px}.compare select{margin:0;width:auto;max-width:100%}
+#variations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}
+#variations button{color:var(--a);background:#f4faf6;text-align:left;border:1px solid #d1e4dc;min-width:0;padding:11px 14px}
+#variations button:hover,#variations .selected{border-color:var(--a);background:#dcf4e9}
+#variations button.selected{background:var(--a);color:white}
+#variations .row{text-transform:capitalize;font-size:16px}
+#variations svg{width:100%;height:37px;display:block;margin:5px 0;fill:currentColor}
+.caption{font-size:12px;font-weight:500}.readout{color:var(--a);font:600 13px ui-monospace,monospace;margin-left:auto}
+#four{flex:0 0 160px}#getFour{min-height:45px}#readout{min-height:18px}
+#tone2{text-transform:capitalize}.turn .micro{color:#405c60}.replay{padding:5px 10px}
+@media(max-width:760px){#variations{grid-template-columns:1fr 1fr;gap:8px}.compare{padding:16px}.compare select{padding:8px 6px}.compare h2{font-size:19px}#variations button{padding:8px 9px}.readout{font-size:12px;margin-left:0}.compare .row.wrap{gap:7px}#variations svg{height:29px}}
+.compare>.row:first-child{gap:14px}.speaker select{margin:0;padding:6px 8px;color:inherit;font-weight:730}.compare>.row:first-child>.row{flex:1;justify-content:flex-end}
+#variations.cast{grid-template-columns:repeat(3,minmax(0,1fr))}
+#variations.versions{grid-template-columns:repeat(2,minmax(0,1fr))}
+.compose{margin-bottom:24px;padding:19px 20px}
+input[type=text],input[type=search]{width:100%;border:1px solid #c5d2cd;border-radius:9px;padding:10px 12px;font:inherit;color:var(--ink);background:#ffffff}
+input:focus-visible{outline:2px solid var(--a)}
+.compose h2{font-size:22px}.compose .row{flex-wrap:wrap}.compose .note{margin:4px 0 12px}
+.compose select,.compose button{margin:0;width:auto;min-height:43px}.compose .primary{flex:0 0 110px}
+#sentence{flex:1 1 250px}.transcript{margin-top:12px;padding:11px 15px;background:#ecf5f1;border-radius:9px;overflow-wrap:anywhere;color:#115448;font:600 14px/1.6 ui-monospace,monospace}
+#received{color:var(--steel);font:500 13px/1.7 system-ui,sans-serif}
+.compose summary{padding:0;font-size:15px}.compose details{margin-top:12px}.compose details[open] summary{margin-bottom:10px}
+#found{display:grid;grid-template-columns:repeat(auto-fill,minmax(166px,1fr));gap:7px;margin-top:12px}#found button{text-align:left;padding:8px 10px;color:var(--a);overflow-wrap:anywhere}
+#found span{display:block;font:12px ui-monospace,monospace;color:var(--steel);margin-top:3px}.section-title{font-size:24px;margin:12px 0}
+button:disabled{opacity:.57;cursor:default}.heading{color:var(--b)}
+@media(max-width:960px){.compare>.row:first-child>.row{flex:1 1 100%;justify-content:start}}
+@media(max-width:640px){.compose{padding:15px}#mPhrase,#flowPhrase{flex:1 0 100%;width:100%}#variations.cast{grid-template-columns:1fr}
+#variations.cast button{display:grid;grid-template-columns:90px 1fr;column-gap:12px;align-items:center;padding:8px 12px}#variations.cast .caption{grid-column:1/3}
+#variations.cast svg{margin:0;height:25px}.compose select,.compose button{padding:8px 9px}#sentence{flex-basis:100%}.compose .primary{flex:1 0 70px}
+#found{grid-template-columns:1fr 1fr}.compare select,.compose select{font-size:14px}.compose .row{gap:6px}.brand{font-size:18px}.compare h2,.compose h2{font-size:19px}#four{flex:1}
+#variations .caption{font-size:11px}.replay{padding:5px 6px}.turn .row{gap:6px}#readout{width:100%}}
+@media(max-width:640px){.compose .row:has(#sentence){display:grid;grid-template-columns:1fr 1fr}#sentence{grid-column:1/3}.compose select{width:100%}}
+/*PROJECT_STYLE*/
+</style></head>
+<body class="voice-lab"><!--CORNER--><main>
+<header><div class="brand"><svg viewBox="0 0 40 36" class="mark" aria-hidden="true"><path d="M3 15v6m8-13v20m8-25v30m8-23v16m8-12v8" stroke="currentColor" fill="none" stroke-width="5" stroke-linecap="round"/></svg>Droidspeak</div><div class="micro">Voice lab / /*VERSION*/</div></header>
+<h1>One language. Three voices.</h1>
+<p class="sub">Hear Pip chirp, Rook whistle and Brunt shift gears. Choose Compare phrasing to hear how droids shorten familiar expressions. Start with the volume low.</p>
+<section class="box compare" id="flow">
+<div class="row between wrap"><div><div class="micro"><span id="whichSet">Same question · three droids</span></div>
+<h2 id="quote">Shall we go to the dock?</h2></div>
+<div class="row wrap"><select id="mPhrase" aria-label="Comparison phrase">
+<option value="ask go dock">Shall we go to the dock?</option>
+<option value="yes go dock">Yes, let’s go to the dock.</option>
+<option value="ask go kitchen">Shall we go to the kitchen?</option>
+<option value="battery low">My battery is low.</option>
+<option value="path clear">My path is clear.</option>
+<option value="no path blocked">No. Something’s in my way.</option>
+<option value="body tilted">I’m leaning.</option>
+<option value="i need help">I need help.</option>
+<option value="my left wheel stuck">My left wheel is stuck.</option>
+<option value="i love you">I love you.</option>
+</select>
+<select id="flowPhrase" hidden aria-label="Phrase with a short form">
+<option value="yes i hear you">Yes, I hear you.</option>
+<option value="ask you hear me">Can you hear me?</option>
+<option value="my third leg jammed">My third leg is jammed.</option>
+<option value="ask you need help">Do you need help?</option>
+<option value="i need help">I need help.</option>
+<option value="i love you">I love you.</option>
+</select>
+<select id="mode" aria-label="Comparison mode"><option value="voice">Compare voices</option><option value="mood">Compare moods</option><option value="flow">Compare phrasing</option><option value="versions">Compare versions</option></select>
+<select id="mTone" aria-label="Comparison mood"><option>Curious</option><option>Calm</option><option>Grumpy</option><option>Excited</option></select>
+<select id="mVoice" hidden aria-label="Comparison voice"><option>Rook</option><option>Pip</option><option>Brunt</option></select>
+</div></div>
+<div id="variations"></div>
+<div class="row wrap"><button class="primary" id="four">▷ Play all</button><button id="getFour" aria-label="Save comparison WAV">↓ WAV</button><div class="readout" id="readout" aria-live="polite"></div></div>
+</section>
+<section class="box compose">
+<div class="row between"><h2>Make a phrase</h2><span class="micro heading" id="vocabSize"></span></div>
+<p class="note">Enter up to eight English keywords in speaking order. Try “I need help” or “my left wheel stuck”.</p>
+<div class="row">
+<input type="text" id="sentence" value="I need help" aria-label="Phrase in English glosses" maxlength="180" autocomplete="off">
+<select id="customVoice" aria-label="Phrase voice"><option>Rook</option><option>Pip</option><option>Brunt</option></select>
+<select id="customMood" aria-label="Phrase mood"><option>Calm</option><option>Curious</option><option>Excited</option><option>Grumpy</option></select>
+<button class="primary" id="say">▷ Speak</button><button id="savePhrase" aria-label="Save phrase WAV">↓ WAV</button></div>
+<div class="transcript"><div id="spelling"></div><div id="received" role="status"></div></div>
+<details id="finder"><summary>Search the dictionary</summary>
+<p class="note">Look up a word or phrase by meaning or sound. Try “I hear you” or “lo-la-pa”. Tap a result to add it.</p>
+<div class="row"><input id="query" type="search" style="flex:1" aria-label="Search words, topics and spellings" placeholder="Try servo, space or ra-ka"><button id="clearPhrase">Clear phrase</button></div>
+<div id="found"></div><p class="note" id="matches"></p><div class="row"><button id="previous">Previous</button><button id="next">Next</button></div>
+</details>
+</section>
+<h2 class="section-title">Two droids in conversation</h2>
+<div class="layout">
+<section class="box panel">
+<div class="row between"><div class="speaker"><i class="led"></i><select aria-label="Sender voice" id="caller"><option>Pip</option><option>Rook</option><option>Brunt</option></select></div><small>Sender</small></div>
+<label class="field">Question<select id="ask">
+<option value="ask go kitchen">Shall we go to the kitchen?</option>
+<option value="ask go window">Shall we go to the window?</option>
+<option value="ask go dock">Shall we go to the dock?</option>
+<option value="ask battery">How’s your battery?</option>
+<option value="ask path">Is your path clear?</option>
+<option value="ask body">Are you upright?</option>
+<option value="ask you hear me">Can you hear me?</option>
+</select></label>
+<label class="field">Question tone<select id="tone"><option>Curious</option><option>Calm</option><option>Grumpy</option><option>Excited</option></select></label>
+<div class="split"></div>
+<div class="row between"><div class="speaker rook"><i class="led"></i><select aria-label="Receiver voice" id="partner"><option>Rook</option><option>Brunt</option><option>Pip</option></select></div><small>Receiver</small></div>
+<label class="field">Reply tone<select id="tone2"><option value="auto">Automatic</option><option>calm</option><option>curious</option><option>excited</option><option>grumpy</option></select></label>
+<p class="note">Simulated readings</p><label class="switch">Low battery<input type="checkbox" id="low" checked></label>
+<label class="switch">Obstacle ahead<input type="checkbox" id="block"></label>
+<label class="switch">Body tilted<input type="checkbox" id="tilt"></label>
+<div class="act"><button class="primary" id="play">▷ &nbsp;Play exchange</button><button class="save" id="save" title="Save exchange as WAV">↓ WAV</button></div>
+<p id="status" class="note" role="status">Start with the volume low.</p></section>
+<section class="box"><div class="screen"><div class="row between"><span class="micro">Audio • decoded below</span><span class="micro" id="duration"></span></div><canvas id="scope" aria-label="Waveform of the conversation"></canvas></div>
+<div class="turns" id="turns"></div><div class="hint">Tap a word or a whole short form to play it. Change the reply tone and the same answer can sound delighted or reluctant. Voice names come from your selections. The listener decodes the words and mood.</div></section>
+</div>
+<details class="box"><summary>Decode a recording</summary><div class="below">
+<p class="sub">Save a WAV above, change the settings and load the file here. The listener uses only the sound to recover words and mood. It marks unclear or conflicting emphasis as unknown. Use WAVs from this version for best results.</p>
+<label class="file">Choose audio file<input id="file" type="file" accept="audio/*"></label>
+<div id="imported" role="status"></div><p class="note">Use a clean, short clip from this lab, up to 30 seconds. Room recordings are experimental. Everything stays on this device.</p>
+</div></details>
+<details class="box"><summary>Learn the 16 one-syllable words</summary><div class="below">
+<p class="sub">Each word is a three-part tune. The shape carries the meaning. The voice and mood can change its starting note, pace and texture. These diagrams show the three relative pitches.</p>
+<div class="row between"><div class="speaker">Tap a tune</div><select aria-label="Dictionary voice" id="v" style="width:auto"><option>Pip</option><option>Rook</option><option>Brunt</option></select></div><div class="grid" id="vocab"></div>
+<p class="note">ASK + GO + place proposes a trip. YES repeats the plan. NO gives a reason in two words, such as BATTERY LOW. ASK + sensor requests a reading. An unexpected sequence can be unrecognized or misheard.</p>
+</div></details>
+<!--SPEC-->
+<footer>All voices are synthesized. The sensors are simulated and the lab sends no motor commands.</footer>
+</main>
+<script type="text/plain" id="lexicon">/*LEXICON*/</script>
+<script>
+/*ENGINE*/
+const W=Whistle,$=id=>document.getElementById(id);
+let turns,pcm,ctx,player,started,raf,serial=0,playing=false,which=-1;
+function speech(){
+ let sensors={low:$('low').checked,tilt:$('tilt').checked,block:$('block').checked};
+ turns=W.exchange($('ask').value.split(' '),sensors,$('tone').value.toLowerCase(),0,$('tone2').value,$('caller').value,$('partner').value);
+ pcm=W.join(turns);let pos=0;
+ $('turns').replaceChildren();
+ turns.forEach((t,i)=>{
+   t.off=pos;pos+=t.pcm.length+.245*W.RATE;
+   let el=document.createElement('div');el.className='turn'+(i%2?' alt':'');t.el=el;
+   el.innerHTML='<div class="row"><div class="speaker '+(i%2?'rook':'')+'"><i class="led"></i>'+t.who+'</div><span class="micro">'+t.tone+'</span><button class="replay" aria-label="Replay turn '+(i+1)+'">▷ Replay</button></div><p>'+t.line+'</p><div class="wordline"></div>';
+   el.querySelector('.replay').onclick=()=>play(t.pcm,i);
+   t.buttons=t.units.map((word,j)=>{
+    let b=document.createElement('button');b.className='word';b.textContent=word;
+    b.onclick=()=>play(t.pcm.slice(...W.replayBounds(t.spans[j])),i,j);
+    el.querySelector('.wordline').append(b);return b;
+   });$('turns').append(el);
+ });
+ $('duration').textContent=(pcm.length/W.RATE).toFixed(2)+' s';draw(-1);
+}
+function draw(pos){
+ let c=$('scope'),d=window.devicePixelRatio||1, w=c.width=Math.round(c.clientWidth*d),h=c.height=Math.round(c.clientHeight*d),g=c.getContext('2d');
+ g.fillStyle='#315258';g.fillRect(0,h*.5,w,1);
+ turns.forEach((t,i)=>{
+ let span=pcm.length/w,step=Math.max(1,Math.floor(2.5*d));
+ for(let x=0;x<t.pcm.length/span;x+=step){
+  let peak=0;for(let j=Math.floor(x*span);j<Math.min(t.pcm.length,(x+step)*span);j++)peak=Math.max(peak,Math.abs(t.pcm[j]));
+  g.fillStyle=i%2?'#ffa979':'#76e3c6';g.globalAlpha=t.off+x*span>pos&&pos>=0?.42:1;g.fillRect(x+t.off/span,(1-peak)*h/2,step*.72,peak*h);
+ }
+ t.el.classList.toggle('active',pos>=t.off&&pos<t.off+t.pcm.length);
+ t.buttons.forEach((b,j)=>b.classList.toggle('on',pos>=t.off+t.spans[j][0]&&pos<t.off+t.spans[j][1]));
+ });
+ g.globalAlpha=1;if(pos>=0){g.fillStyle='white';g.fillRect(w*pos/pcm.length,0,2*d,h)}
+}
+function sound(){return ctx ||= new (window.AudioContext||window.webkitAudioContext)()}
+function stop(){
+ serial++;if(player){player.onended=null;player.stop();player.disconnect();player=null}
+ playing=false;cancelAnimationFrame(raf);which=-1;
+ for(let x of samples)x.el.classList.remove('selected');$('say').textContent='▷ Speak';
+ $('four').textContent='▷ Play all';draw(-1);$('play').textContent='▷ Play exchange';$('status').textContent='Ready to play.';
+}
+async function play(data,i=-1,j=-1){
+ stop();let id=serial;
+ try{
+ let a=sound();await a.resume();if(id!==serial)return;
+ let buffer=a.createBuffer(1,data.length,W.RATE);buffer.copyToChannel(data,0);
+ let src=player=a.createBufferSource();src.buffer=buffer;let vol=a.createGain();vol.gain.value=.48;
+ src.connect(vol).connect(a.destination);started=a.currentTime;src.onended=()=>{if(serial===id){player=null;stop()}};
+ player.start();playing=true;if(i===-3)$('four').textContent='■ Stop';if(i===-4)$('say').textContent='■ Stop';$('play').textContent='■  Stop';$('status').textContent='Playing through this device.';
+ let off=i<0?0:turns[i].off+(j<0?0:W.replayBounds(turns[i].spans[j])[0]);
+ function tick(){if(id!==serial)return;if(i===-3)preview((a.currentTime-started)*W.RATE,j);else if(i>=-1)draw(off+(a.currentTime-started)*W.RATE);raf=requestAnimationFrame(tick)}tick()
+ }catch(e){stop();$('status').textContent='Audio unavailable. Try the WAV download.'}
+}
+$('play').onclick=()=>playing?stop():play(pcm);
+for(let id of ['low','tilt','block','tone','tone2','ask','caller','partner'])$(id).onchange=()=>{stop();speech()};
+const moodsOrder=['calm','curious','excited','grumpy'];
+const feeling={Pip:'Birdsong · quick trills',Rook:'Astromech · beeps and glides',Brunt:'Industrial · piston and gears',calm:'Even & smooth',curious:'Swells & rises',excited:'Quick double pulse',grumpy:'Growl & fade',unknown:'Mixed stress'};
+let samples=[],mix,parts=[];
+function download(data,name){
+ let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([W.wav(data)],{type:'audio/wav'}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+}
+function showHeard(part){
+ $('readout').textContent=part?'Heard  ·  '+part.heard.join(' ').toUpperCase()+'  /  '+part.tone.toUpperCase():'Tap a waveform to hear it solo.';
+}
+function preview(pos,one){
+ let active=one<0?parts.findIndex(p=>pos>=p.spans[0][0]-.05*W.RATE && pos<=p.spans.at(-1)[1]+.1*W.RATE):one;
+ if(active===which)return;
+ which=active;
+ for(let [i,x] of samples.entries())x.el.classList.toggle('selected',i===active);
+ if(active>=0)showHeard(parts[active]);
+}
+function comparisons(){
+ const mode=$('mode').value,voices=mode==='voice',versions=mode==='versions',flow=mode==='flow';
+ $('mPhrase').hidden=flow;$('flowPhrase').hidden=!flow;
+ const phrase=flow?$('flowPhrase'):$('mPhrase'),words=phrase.value.split(' ');
+ const voice=$('mVoice').value,mood=$('mTone').value.toLowerCase();
+ $('quote').textContent=phrase.selectedOptions[0].text;
+ $('whichSet').textContent=flow?voice+' · '+mood+' · same meaning':voices?'Same phrase · three droids':versions?voice+' · same phrase and mood':'Same phrase · four moods';
+ $('mTone').hidden=mode==='mood';$('mVoice').hidden=voices;
+ $('variations').classList.toggle('cast',voices);
+ $('variations').classList.toggle('versions',versions||flow);
+ const order=flow?['Full','Short']:versions?['Original','New']:voices?Object.keys(W.profiles):moodsOrder;
+ samples=order.map(k=>{
+   if(flow)return k==='Full'?W.synthesiseFull(words,voice,mood,2):W.synthesise(words,voice,mood,2);
+   if(versions)return W.synthesise(words,voice,mood,1,k==='Original');
+   return W.synthesise(words,voices?k:voice,voices?mood:k,1);
+ });
+ mix=W.join(samples);
+ parts=W.listen(mix);
+ $('variations').replaceChildren();
+ samples.forEach((t,i)=>{
+   const word=order[i];
+   const caption=flow?t.form+' · '+(t.pcm.length/W.RATE).toFixed(2)+' s':versions?(i===0?voice+' · v0.3':feeling[voice]):feeling[word];
+   const b=document.createElement('button');
+   if(versions||flow)b.setAttribute('aria-label',word+' '+voice+' · '+mood);
+   t.el=b;
+   const a=t.pcm;let bars='';
+   for(let j=0;j<66;j++){
+     let level=0;for(let n=Math.floor(j*a.length/66);n<(j+1)*a.length/66&&n<a.length;n++)level=Math.max(level,Math.abs(a[n]));
+     let h=level*31+.6;
+     bars+='<rect x="'+(j*3)+'" y="'+((32-h)/2)+'" width="2" height="'+h+'" rx="1" />';
+   }
+   b.innerHTML='<span class="row between">'+word+'<span aria-hidden="true">▷</span></span><svg viewBox="0 0 198 32" preserveAspectRatio="none" aria-hidden="true">'+bars+'</svg><span class="caption">'+caption+'</span>';
+   b.onclick=()=>play(t.pcm,-3,i);
+   $('variations').append(b);
+ });
+ showHeard(null);
+}
+$('mode').onchange=$('mTone').onchange=$('mVoice').onchange=$('flowPhrase').onchange=$('mPhrase').onchange=()=>{stop();comparisons()};
+$('four').onclick=()=>{if(playing&&$('four').textContent.includes('Stop'))stop();else play(mix,-3)};
+$('getFour').onclick=()=>download(mix,$('mode').value==='flow'?'phrasing.wav':$('mode').value==='versions'?$('mVoice').value+'-comparison.wav':$('mode').value==='voice'?'voices.wav':'moods.wav');
+if(location.hash==='#flow'){
+ $('mode').value='flow';
+ $('mVoice').value=$('customVoice').value='Brunt';
+ $('mTone').value=$('customMood').value='Grumpy';
+ $('sentence').value='Yes, I hear you.';
+}
+if(location.hash==='#versions')$('mode').value='versions';
+if(location.hash==='#brunt'){
+ $('mode').value='mood';
+ $('mVoice').value=$('customVoice').value='Brunt';
+ $('mPhrase').value='no path blocked';
+}
+comparisons();
+$('save').onclick=()=>download(pcm,'conversation.wav');
+for(let [word,[a,b]] of Object.entries(W.roots)){
+ let btn=document.createElement('button');btn.className='sample';
+ btn.innerHTML='<svg viewBox="0 0 90 38" aria-hidden="true"><path d="M7 19 L45 '+(19-1.3*a)+' L83 '+(19-1.3*b)+'" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linejoin="round"/>'+[0,a,b].map((v,i)=>'<circle cx="'+(7+38*i)+'" cy="'+(19-1.3*v)+'" r="3.2" fill="currentColor"/>').join('')+'</svg>'+word;
+ btn.onclick=()=>play(W.synthesise([word],$('v').value,$('tone').value.toLowerCase()).pcm,-2);$('vocab').append(btn);
+}
+$('file').onchange=async e=>{
+ let f=e.target.files[0];if(!f)return;
+ let output=$('imported');output.textContent='Listening…';
+ try{
+  if(f.size>16000000)throw Error();
+  let clip=await sound().decodeAudioData(await f.arrayBuffer());
+  if(clip.duration>30)throw Error();
+  let rate=clip.sampleRate,raw=clip.getChannelData(0);
+  const groups=W.listen(raw,rate);
+  output.replaceChildren();for(const part of groups){
+    let r=document.createElement('p');const caption=part.line==='Unrecognized phrase'?(part.heard.includes('?')?'Uncertain transcription':part.form):part.line;r.textContent=part.heard.join(' · ').toUpperCase()+' — '+caption+'  /  '+part.tone.toUpperCase();output.append(r);
+  }
+  if(!groups.length)output.textContent='No distinct words detected.';
+ }catch(e){output.textContent='Use a supported audio clip up to 30 seconds and 16 MB.'}
+ e.target.value='';
+};
+let custom,timer,offset=0;
+function compose(){
+ clearTimeout(timer);
+ const text=$('sentence').value,words=W.parse(text);
+ const tokens=text.toLowerCase().replace(/[,.!?]+/g,' ').trim().split(/\s+/);
+ const missing=tokens.filter(k=>!W.lexicon.has(k));
+ const message=!words.length?'Enter a word to begin.':words.length>8?'Use up to eight words.':missing.length?'Missing from the dictionary · '+missing.join(', '):'';
+ $('say').disabled=$('savePhrase').disabled=!!message;
+ $('spelling').textContent=W.transcribe(words)||'—';
+ if(message){custom=null;$('received').textContent=message;return}
+ custom=W.synthesise(words,$('customVoice').value,$('customMood').value.toLowerCase(),2);
+ const out=W.listen(custom.pcm);
+ $('received').textContent='Decoded from sound  ·  '+out.map(t=>t.heard.join(' ').toUpperCase()+'  /  '+t.tone).join(' · ');
+}
+$('sentence').oninput=()=>{stop();$('say').disabled=$('savePhrase').disabled=true;clearTimeout(timer);timer=setTimeout(compose,175)};
+$('sentence').onkeydown=e=>{if(e.key==='Enter'){compose();if(custom)play(custom.pcm,-4)}};
+$('say').onclick=()=>{if(playing&&$('say').textContent.includes('Stop'))stop();else if(custom)play(custom.pcm,-4)};
+$('savePhrase').onclick=()=>download(custom.pcm,'phrase.wav');
+$('customMood').onchange=$('customVoice').onchange=()=>{stop();compose()};
+$('vocabSize').textContent=W.lexicon.size.toLocaleString('en')+' words · '+W.phrases.size+' short forms';
+const bank=[...W.lexicon.values(),...W.phrases.values()].sort((a,b)=>a.word.localeCompare(b.word));
+function search(){
+ const q=$('query').value.trim().toLowerCase();
+ const score=e=>e.word===q||e.form===q?0:e.word.startsWith(q)?1:e.form.startsWith(q)?2:e.topic===q?3:e.word.includes(q)||e.topic.includes(q)?4:5;
+ const items=bank.filter(e=>score(e)<5).sort((a,b)=>score(a)-score(b));
+ $('found').replaceChildren();
+ for(const item of items.slice(offset,offset+15)){
+  let b=document.createElement('button'),s=document.createElement('span');
+  b.textContent=item.word+'  +';s.textContent=item.form+' · '+item.pos+' · '+item.topic;b.append(s);
+  b.onclick=()=>{stop();$('sentence').value=($('sentence').value.trim()+' '+item.word).trim();compose()};
+  $('found').append(b);
+ }
+ $('matches').textContent=items.length?(offset+1)+'–'+Math.min(offset+15,items.length)+' of '+items.length+' matches':'No matches.';
+ $('previous').disabled=!offset;$('next').disabled=offset+15>=items.length;
+}
+$('clearPhrase').onclick=()=>{stop();$('sentence').value='';compose()};
+$('query').oninput=()=>{offset=0;search()};
+$('next').onclick=()=>{offset+=15;search()};$('previous').onclick=()=>{offset-=15;search()};
+compose();search();speech();window.onresize=()=>{if(!playing)draw(-1)};
+</script></body></html>

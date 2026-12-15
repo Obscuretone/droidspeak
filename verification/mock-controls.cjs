@@ -13,7 +13,7 @@ module.exports=function load(page,hash=''){
    setAttribute(k,v){this[k]=v},getAttribute(k){return this[k]},querySelector(){return el()},
    removeAttribute(k){delete this[k]},
    pause(){if(!this.paused){this.paused=true;this.emit('pause')}},
-   load(){this.paused=true;this.currentTime=0;this.ended=false},
+   load(){this.paused=true;this.currentTime=0;this.ended=false;this.currentSrc=this.src||'';this.readyState=this.src?4:0},
    play(){this.paused=false;this.ended=false;this.emit('play');return Promise.resolve()},
    finish(){this.ended=true;this.pause();this.emit('ended')},
    replaceChildren(){this.children=[]},getContext(){return new Proxy({},{get:()=>()=>{}})}
@@ -36,10 +36,8 @@ module.exports=function load(page,hash=''){
  for(const code of codes)vm.runInContext(code,ctx);
  const run=s=>vm.runInContext(s,ctx);
  function seekScene(time,paused=false){
-   const lines=run('tracks[selected][6]');
-   const index=lines.findLastIndex(l=>l.offset<=time);
-   if(run('turn')!==index||!dom.audio.src)run('playTurn('+index+')');
-   dom.audio.currentTime=time-lines[index].offset;
+   if(!dom.audio.src)run('startPlayback()');
+   dom.audio.currentTime=time;
    dom.audio.paused=paused;
    run('tick()');
  }

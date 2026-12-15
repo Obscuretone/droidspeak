@@ -1,8 +1,8 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const demo=$('audio');
-// Each line owns both its sound and its caption. The audio element never
-// contains another speaker, even if the next animation frame is delayed.
+// Play the entire scene on one media clock. Each caption and the audio
+// beneath it come from the same voice, words, mood and take.
 const clips=[
  ['voices','One question, three voices','Pip · Rook · Brunt','Voice comparison','Start at low volume. Listen for Pip’s birdsong, Rook’s sliding whistles and Brunt’s gears.'],
  ['workshop','The jammed third leg','Pip and Brunt in the workshop','Conversation','Pip chirps first. Brunt answers, then explains what’s jammed. Pip offers to help.'],
@@ -20,27 +20,35 @@ const tracks=clips.map(([path,title,voices,group,help])=>{
 });
 const icon=playing=>'<svg aria-hidden="true" viewBox="0 0 20 20"><path d="'+(playing?'M3 2H8V18H3ZM12 2H17V18H12Z':'M4 1L19 10L4 19Z')+'"/></svg>';
 const clock=s=>'0:'+String(Math.floor(s)).padStart(2,'0');
-let selected=0,turn=0,af,solo=false,attempt=0,needsTap=false;
+let selected=0,turn=0,af,media=null,scene=null,attempt=0,needsTap=false;
 const sources=new Map();
 const speaker=line=>line.voice+' · '+line.mood;
-function sourceFor(line){
- if(!sources.has(line)){
-   const {words,voice,mood,take,samples}=line;
-   const buffer=new Float32Array(samples);
-   buffer.set(Whistle.synthesise(words,voice,mood,take).pcm);
-   const wav=new Blob([Whistle.wav(buffer)],{type:'audio/wav'});
-   sources.set(line,URL.createObjectURL(wav));
+function sourceFor(index){
+ if(!sources.has(index)){
+   const lines=tracks[selected][6];
+   if(!scene){
+     scene=Whistle.join(lines.map(({words,voice,mood,take})=>
+       Whistle.synthesise(words,voice,mood,take)));
+   }
+   // A solo is a slice of the same recording, without the gap before the
+   // next line. Its own clock starts at zero just like the full clip.
+   const line=index===null?null:lines[index];
+   const first=line?Math.round(line.offset*Whistle.RATE):0;
+   const pcm=line?scene.subarray(first,first+line.samples):scene;
+   const wav=new Blob([Whistle.wav(pcm)],{type:'audio/wav'});
+   sources.set(index,{src:URL.createObjectURL(wav),duration:pcm.length/Whistle.RATE,
+     index,start:first/Whistle.RATE});
  }
- return sources.get(line);
+ return sources.get(index);
 }
 function selectClip(i){
  attempt++;needsTap=false;demo.controls=false;
  demo.pause();
  demo.removeAttribute('src');
  demo.load();
- for(const src of sources.values())URL.revokeObjectURL(src);
+ for(const {src} of sources.values())URL.revokeObjectURL(src);
  sources.clear();
- turn=0;solo=false;
+ turn=0;media=null;scene=null;
  selected=i;const [path,title,voices,group,d,info,lines]=tracks[i];
  $('trackName').textContent=title;$('trackNo').textContent=group;$('listenHelp').textContent=info;
  $('lines').replaceChildren();
@@ -50,7 +58,7 @@ function selectClip(i){
   row.innerHTML=icon(false);
   row.append(strong,'  “'+line.text+'”');
   row.setAttribute('aria-label','Play only '+line.voice+' saying “'+line.text+'”');
-  row.onclick=()=>playTurn(j,true);
+  row.onclick=()=>startPlayback(j);
   $('lines').append(row);
  }
  refresh();
@@ -58,6 +66,7 @@ function selectClip(i){
 function refresh(){
  cancelAnimationFrame(af);
  const playing=!(demo.paused||demo.ended);
+ const solo=media?.index!=null;
  $('play').innerHTML=icon(playing)+(playing?'Pause':needsTap?'Tap to continue':demo.ended?(solo?'Play full clip':'Replay'):demo.currentTime>0?'Resume':selected?'Play clip':'Play voices');
  for(let [i,b] of [...$('list').children].entries()){
   b.setAttribute('aria-pressed',i===selected);
@@ -67,7 +76,7 @@ function refresh(){
 }
 // Absolute media time controls every frame, including after a seek, a stall
 // or a backgrounded tab. Interpolate between adjacent 10 ms measurements.
-function drawSpectrum(s,t,duration,preview){
+function drawSpectrum(s,elapsed,duration,preview,start){
  const canvas=$('wave'),ctx=canvas.getContext('2d');
  const ratio=Math.min(window.devicePixelRatio||1,3);
  const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);
@@ -76,11 +85,11 @@ function drawSpectrum(s,t,duration,preview){
  if(canvas.height!==h)canvas.height=h;
  ctx.clearRect(0,0,w,h);
  const {data,bands,fps}=s,frames=data.length/bands;
- const at=preview?s.preview:Math.min(frames-1,t*fps);
+ const at=preview?s.preview:Math.min(frames-1,(start+elapsed)*fps);
  const i=Math.floor(at),mix=at-i;
  const sample=(frame,k)=>data[Math.max(0,Math.min(frames-1,frame))*bands+k];
  const bin=(frame,k)=>(sample(frame-1,k)+2*sample(frame,k)+sample(frame+1,k))/252;
- const level=k=>k<0||k>=bands||t>=duration?0:bin(i,k)*(1-mix)+bin(i+1,k)*mix;
+ const level=k=>k<0||k>=bands||elapsed>=duration?0:bin(i,k)*(1-mix)+bin(i+1,k)*mix;
  const step=w/bands,mid=h*.43;
  // Taper the quiet harmonics so a noisy motor still has distinct peaks.
  const amplitudes=Array.from({length:bands},(_,k)=>level(k)**1.5);
@@ -93,7 +102,7 @@ function drawSpectrum(s,t,duration,preview){
    ctx.strokeStyle=v>.73?'#ffb48b':v>.36?'#acf5de':v>.06?'#78dec2':'#43746f';
    ctx.beginPath();ctx.moveTo(x,mid-dy);ctx.lineTo(x,mid+dy+.01);ctx.stroke();
  }
- const pos=Math.min(1,t/duration);
+ const pos=elapsed/duration;
  ctx.fillStyle='#365c5b';ctx.fillRect(0,h-3*ratio,w,2*ratio);
  ctx.fillStyle='#ffb48b';ctx.fillRect(0,h-3*ratio,w*pos,2*ratio);
 }
@@ -127,23 +136,30 @@ function captionAt(line,time){
  return sounding;
 }
 function tick(){
- const [path,,,,d,,lines]=tracks[selected],line=lines[turn];
- // The clock resets with the source. Map back to the scene to read the
- // note boundaries and spectrum, rounding away sub-sample float error.
- const t=Math.round((line.offset+(demo.currentTime||0))*Whistle.RATE)/Whistle.RATE;
- const preview=demo.paused&&!t&&!demo.ended;
- const speaking=captionAt(line,t);
- $('time').textContent=clock(t)+' / '+clock(Math.round(d));
+ const [path,,,,d,,lines]=tracks[selected];
+ const {duration=d,start=0,index=null}=media||{};
+ // Ignore a previous resource's time while a new one is loading. Never
+ // accumulate elapsed time from events, animation frames or turn offsets.
+ const ready=media&&demo.readyState>0&&demo.currentSrc===media.src;
+ const position=ready&&Number.isFinite(demo.currentTime)?demo.currentTime:0;
+ const elapsed=ready&&demo.ended?duration:Math.max(0,Math.min(position,duration));
+ const sceneTime=Math.round((start+elapsed)*Whistle.RATE)/Whistle.RATE;
+ if(index===null){
+   turn=0;
+   while(turn+1<lines.length&&lines[turn+1].offset<=sceneTime)turn++;
+ }else turn=index;
+ const preview=!media;
+ const speaking=captionAt(lines[turn],sceneTime);
+ const total=Math.round(duration);
+ $('time').textContent=clock(elapsed>=duration?total:elapsed)+' / '+clock(total);
  for(const [j,row] of [...$('lines').children].entries())row.classList.toggle('current',turn===j&&speaking);
- drawSpectrum(audioData[path].spectrum,t,d,preview);
+ drawSpectrum(audioData[path].spectrum,elapsed,duration,preview,start);
  if(!demo.paused&&!demo.ended)af=requestAnimationFrame(tick);
 }
-function playTurn(j,only=false){
- const line=tracks[selected][6][j];
- const src=sourceFor(line);
+function startPlayback(index=null){
  demo.pause();
- turn=j;solo=only;
- demo.src=src;demo.load();
+ media=sourceFor(index);
+ demo.src=media.src;demo.load();
  refresh();
  playSource();
 }
@@ -166,24 +182,19 @@ function playSource(){
 }
 function playback(){
  if(!demo.paused){demo.pause();return}
- if(demo.ended||!demo.getAttribute('src'))playTurn(0);
+ if(demo.ended||!media)startPlayback();
  else playSource();
 }
-demo.addEventListener('ended',()=>{
- if(!demo.ended)return;
- if(!solo&&turn+1<tracks[selected][6].length&&!$('listenPanel').hidden)playTurn(turn+1);
- else refresh();
-});
-$('solo').onclick=()=>playTurn(turn,true);
+$('solo').onclick=()=>startPlayback(turn);
 tracks.forEach(([src,title,subtitle,group,d],i)=>{
  const b=document.createElement('button');b.className='track';
  b.innerHTML='<span class="icon"></span><span><strong>'+title+'</strong><em>'+subtitle+'</em></span><span class="length">'+clock(Math.round(d))+'</span>';
- b.onclick=()=>{if(i!==selected||solo)selectClip(i);playback()};
+ b.onclick=()=>{if(i!==selected)selectClip(i);if(media?.index!=null)startPlayback();else playback()};
  $('list').append(b);
 });
 $('play').onclick=playback;
 window.addEventListener('resize',refresh);
-for(let event of ['play','pause','seeked','loadedmetadata'])demo.addEventListener(event,refresh);
+for(let event of ['play','pause','ended','seeked','loadedmetadata','timeupdate'])demo.addEventListener(event,refresh);
 selectClip(location.hash==='#workshop'?tracks.findIndex(track=>track[0]==='workshop'):0);
 function mode(pair){
  demo.pause();

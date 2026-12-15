@@ -110,9 +110,12 @@ async function movie(){
    ctx.fillStyle='#112f31';ctx.fillRect(0,0,1240,408);
    ctx.drawImage(canvas,47,16);
    ctx.font='bold 30px Arial';ctx.fillStyle='#9cddcc';ctx.fillText(dom.identity.textContent,46,222);
+   ctx.font='bold 26px Menlo';ctx.fillStyle='#c7dfd9';ctx.textAlign='right';
+   ctx.fillText(dom.time.textContent,1194,222);ctx.textAlign='left';
    label(dom.translation,287,'bold 46px Arial','#eef6f3',false);
    label(dom.syllables,359,'bold 34px Menlo','#a8c9c5',true);
    if([139,142,175,190].includes(f))fs.writeFileSync('output/speaker-'+f+'.png',view.toBuffer('image/png'));
+   if(f===Math.ceil(duration*30)-1)fs.writeFileSync('output/workshop-clock.png',view.toBuffer('image/png'));
    if(!child.stdin.write(Buffer.from(ctx.getImageData(0,0,1240,408).data)))await once(child.stdin,'drain');
  }
  child.stdin.end();

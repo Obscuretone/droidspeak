@@ -27,7 +27,7 @@ for (const name of ['voices','workshop','moods','dialogue']){
   const pcm=W.join(takes);
   const duration=pcm.length/W.RATE;
   const lines=cues(pcm,scene);
-  // Each player source holds exactly one take and its trailing silence.
+  // Keep the actual take length separate from the following gap for solo playback.
   // Check each voice against the downloadable MP3 independently, since
   // swapping two droids can preserve every decoded word and mood.
   const gap=(pcm.length-takes.reduce((n,t)=>n+t.pcm.length,0))/Math.max(1,takes.length-1);
@@ -40,9 +40,8 @@ for (const name of ['voices','workshop','moods','dialogue']){
       aa+=a*a;bb+=b*b;ab+=a*b;
     }
     assert(ab/Math.sqrt(aa*bb)>.98,name+' voice or take mismatch on line '+(i+1));
-    const samples=turn.length+(i===takes.length-1?0:gap);
-    Object.assign(lines[i],{offset:offset/W.RATE,samples});
-    offset+=samples;
+    Object.assign(lines[i],{offset:offset/W.RATE,samples:turn.length});
+    offset+=turn.length+(i===takes.length-1?0:gap);
   }
   assert.equal(offset,pcm.length);
   cues(mp3PCM,scene);
